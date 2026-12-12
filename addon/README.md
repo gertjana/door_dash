@@ -27,6 +27,12 @@ pushes on each wake. They appear in the "Indoors" widget:
 * `indoor_hum` — % (float)
 * `battery_pct` — % (0–100)
 
+The Indoors widget also reads CO₂ in ppm from Home Assistant. The
+`indoor_co2_entity` add-on option defaults to
+`sensor.living_room_apollo_air_1_0ee7f0_co2`; set it to another entity ID if
+needed. Missing or unavailable readings appear as a dash. CO₂ is refreshed
+with the rendered image, subject to `refresh_cache_seconds`.
+
 Examples:
 
 ```

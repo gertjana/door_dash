@@ -1,14 +1,16 @@
 """Local sensors source.
 
-Unlike weather/calendar which fetch from HA, local sensor values are *pushed*
-into the renderer by the device on each wake (as query parameters). This
-module just normalises and clamps the incoming values.
+Temperature, humidity and battery values are pushed by the display on each
+wake. The indoor CO₂ reading is fetched separately from Home Assistant.
 """
 
 from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+
+from ..config import Settings
+from ..ha_client import HAClient
 
 
 def _sanitize(value: float | None) -> float | None:
@@ -21,6 +23,15 @@ def _sanitize(value: float | None) -> float | None:
     if math.isnan(f) or math.isinf(f):
         return None
     return f
+
+
+def fetch_co2(settings: Settings) -> float | None:
+    """Fetch the configured indoor CO₂ sensor in ppm, if available."""
+    if not settings.indoor_co2_entity:
+        return None
+    state = HAClient(settings).get_state(settings.indoor_co2_entity)
+    value = _sanitize(state.get("state")) if state else None
+    return value if value is not None and value >= 0 else None
 
 
 @dataclass

@@ -1,14 +1,14 @@
-"""Indoors widget — onboard temp/humidity + battery state.
+"""Indoors widget — temp, humidity, CO₂ and battery state.
 
 Layout:
 
-    +-----------------+-----------------+
-    |  Temp           |  Humidity       |
-    +-----------------+-----------------+
+    +----------+----------+-------------+
+    |  Temp    |  Hum.    | CO₂ (ppm)   |
+    +----------+----------+-------------+
     |  [████████      ]  87%            |
-    +-----------------+-----------------+
+    +-----------------------------------+
 
-Top row holds the two readings side-by-side; the bottom strip is a
+Top row holds the three readings side-by-side; the bottom strip is a
 full-width battery bar with its percentage label to the right. All
 values are optional; missing readings render as an em-dash so cold
 boot still produces sensible output.
@@ -56,15 +56,20 @@ def _draw_metric(
     y: int,
     label: str,
     value: str,
+    max_width: int,
 ) -> None:
     """Render a labeled metric (label small on top, value big below)."""
     label_f = font(13)
     value_f = font(22, bold=True)
+    size = 22
+    while draw.textlength(value, font=value_f) > max_width and size > 10:
+        size -= 1
+        value_f = font(size, bold=True)
     draw_crisp_text(draw, (x, y), label, label_f)
     draw.text((x, y + 14), value, font=value_f, fill=0)
 
 
-def render(sensors: LocalSensors, img: Image.Image, box: Box) -> None:
+def render(sensors: LocalSensors, img: Image.Image, box: Box, co2: float | None = None) -> None:
     draw = ImageDraw.Draw(img)
 
     # Title
@@ -73,7 +78,7 @@ def render(sensors: LocalSensors, img: Image.Image, box: Box) -> None:
 
     # Geometry ----------------------------------------------------------
     # The widget is split into two horizontal strips:
-    #   * top: temp + humidity side-by-side (the bulk of the height)
+    #   * top: temp, humidity and CO₂ side-by-side
     #   * bottom: battery bar spanning the widget width
     # Side insets give the bar a little breathing room from the column
     # divider on the right and the canvas edge on the left.
@@ -82,19 +87,19 @@ def render(sensors: LocalSensors, img: Image.Image, box: Box) -> None:
     bottom_pad = 8  # gap above the next widget's separator line
 
     # Battery row reserves a fixed strip at the bottom; everything above
-    # it is for the temp/hum readings.
+    # it is for the indoor readings.
     battery_h = 16
     battery_y = box.y + box.h - bottom_pad - battery_h
     pct_label_w = 56  # room for "100%" in the bold label font
 
-    # Top row: temp + humidity, evenly split
-    half_w = box.w // 2
-    tl_x = box.x + side_inset
-    tr_x = box.x + half_w + side_inset - 6
+    # Top row: three evenly spaced metrics within the side insets.
+    metric_w = (box.w - 2 * side_inset) // 3
+    metric_x = box.x + side_inset
     top_y = content_top + 4
 
-    _draw_metric(draw, tl_x, top_y, "Temp", _fmt(sensors.indoor_temp, "°C", "{:.0f}"))
-    _draw_metric(draw, tr_x, top_y, "Hum.", _fmt(sensors.indoor_hum, "%", "{:.0f}"))
+    _draw_metric(draw, metric_x, top_y, "Temp", _fmt(sensors.indoor_temp, "°C"), metric_w - 4)
+    _draw_metric(draw, metric_x + metric_w, top_y, "Hum.", _fmt(sensors.indoor_hum, "%"), metric_w - 4)
+    _draw_metric(draw, metric_x + 2 * metric_w, top_y, "CO₂ (ppm)", _fmt(co2, ""), metric_w - 4)
 
     # Bottom: full-width battery bar + percentage label to the right.
     # Bar takes the available width minus the label column; label is

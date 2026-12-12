@@ -55,8 +55,10 @@ class Settings(BaseSettings):
     tesla_inside_temp_entity: str = ""  # e.g. sensor.finn_mccool_inside_temperature
     tesla_climate_entity: str = ""  # e.g. climate.finn_mccool_climate
 
-    # Local sensors (pushed by device via query params)
+    # Local sensors (temperature, humidity and battery pushed by the device;
+    # CO₂ read from Home Assistant)
     show_local_sensors: bool = True
+    indoor_co2_entity: str = "sensor.living_room_apollo_air_1_0ee7f0_co2"
 
     # Energy / DSMR P1 reader. Defaults match the Zuidwijk SlimmeLezer
     # firmware naming (`Power Consumed Phase 1` -> `sensor.power_consumed_phase_1`).

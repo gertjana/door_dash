@@ -4,6 +4,11 @@ All notable changes to the **ePaper Dashboard** add-on are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## 1.2.0 - 2026-12-12
+
+### Added
+- Show indoor CO₂ in ppm on the dashboard using a configurable Home Assistant sensor.
+
 ## 1.1.0 - 2026-06-07
 
 ### Added

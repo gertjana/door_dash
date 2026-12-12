@@ -33,6 +33,7 @@ from typing import TYPE_CHECKING
 from PIL import Image, ImageDraw
 
 from ...sources import calendar as calendar_src
+from ...sources import local_sensors as local_sensors_src
 from ...sources import tesla as tesla_src
 from ...sources import weather as weather_src
 from ...sources.local_sensors import LocalSensors
@@ -170,7 +171,8 @@ def render(
     qr.render(settings, img, boxes["qr"])
     weather.render(weather_src.fetch(settings), img, weather_box, settings)
     if show_sensors:
-        local_sensors.render(sensors, img, boxes["sensors"])
+        co2 = local_sensors_src.fetch_co2(settings)
+        local_sensors.render(sensors, img, boxes["sensors"], co2=co2)
     if show_tesla:
         tesla.render(tesla_src.fetch(settings), img, boxes["tesla"])
     calendar_list.render(settings, calendar_src.fetch(settings), img, calendar_box)
