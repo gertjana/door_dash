@@ -4,10 +4,62 @@ All notable changes to the **ePaper Dashboard** add-on are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/).
 
-## 1.2.0 - 2026-12-12
+## 1.2.4 - 2026-12-12
 
 ### Added
 - Show indoor CO₂ in ppm on the dashboard using a configurable Home Assistant sensor.
+
+## 1.2.3 - 2026-08-11
+
+### Changed
+- **Calendar upcoming list**: repeating events with the same title are now
+  capped at 2 occurrences, preventing a single recurring event (e.g.
+  "Ted: Kantoordag") from dominating the list.
+
+## 1.2.2 - 2026-06-20
+
+### Added
+- **Energy mini widget** on the dashboard left column (below Tesla): shows
+  the current consumed power as `Power = NNN W`, using the same W/kW
+  formatting as the full energy page.
+
+### Changed
+- **Tesla widget** on the dashboard page trimmed to just the car name title
+  and `battery% · range km` — the cabin temperature line and A/C snowflake
+  indicator have been removed.
+- **Indoors widget** content is now vertically centred within its row,
+  adding breathing room above the separator line below it.
+- Left-column row layout on the dashboard now gives equal height to the
+  Indoors, Tesla, and Energy widgets; QR code takes the remaining space
+  above them (proportional to the number of visible bottom widgets).
+
+## 1.2.1 - 2026-06-13
+
+### Changed
+- Wind line on the dashboard widget now reads `Wind 3 WNW` instead of
+  `Wind 13 km/h` — the speed is bucketed onto the Beaufort scale (0–12)
+  and the cardinal direction (16-point compass) replaces the unit
+  suffix. Falls back to `Wind 3 Bft` when the weather entity doesn't
+  expose a wind bearing. The full weather page keeps the more verbose
+  `5 Bft (WNW)` value.
+
+### Added
+- `wind_speed_to_beaufort()` helper in the weather data layer; converts
+  km/h, m/s, mph or knots to Beaufort using the WMO km/h thresholds.
+
+## 1.2.0 - 2026-06-09
+
+### Added
+- Display battery percentage now appears in the top-right version badge
+  on every page (small icon + label, e.g. `■ 87%  v1.2.0 · fw0.3.0`),
+  giving a single source of truth for charge state regardless of which
+  page is showing.
+
+### Changed
+- **Indoors** widget on the dashboard page slimmed down to just the
+  Temp/Humidity readings — the redundant battery bar has moved to the
+  badge. The freed pixels in the left column are absorbed by the QR and
+  Tesla widgets for a slightly more spacious layout.
 
 ## 1.1.0 - 2026-06-07
 
