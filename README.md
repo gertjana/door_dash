@@ -12,7 +12,7 @@ default ordering (controlled by the `NN_` filename prefix). The firmware learns 
 
 | # | Page     | Contents                                                                            |
 |---|----------|-------------------------------------------------------------------------------------|
-| 0 | Dashboard| Wi-Fi QR, indoor temp/humidity/CO₂, battery %, current weather, Tesla state.        |
+| 0 | Dashboard| Wi-Fi QR, indoor temp/humidity/CO₂/AQI, battery %, weather, Tesla and energy.      |
 | 1 | Calendar | Month grid with the next ~8 events from each configured `calendar.*` entity.        |
 | 2 | Weather  | Hourly + multi-day forecast, sun/wind details, precipitation outlook.               |
 | 3 | Heart    | Decorative greeting page (configurable text).                                       |

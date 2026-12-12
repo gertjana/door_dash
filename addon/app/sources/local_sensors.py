@@ -1,7 +1,7 @@
 """Local sensors source.
 
 Temperature, humidity and battery values are pushed by the display on each
-wake. The indoor CO₂ reading is fetched separately from Home Assistant.
+wake. Indoor CO₂ and AQI readings are fetched separately from Home Assistant.
 """
 
 from __future__ import annotations
@@ -25,13 +25,22 @@ def _sanitize(value: float | None) -> float | None:
     return f
 
 
-def fetch_co2(settings: Settings) -> float | None:
-    """Fetch the configured indoor CO₂ sensor in ppm, if available."""
-    if not settings.indoor_co2_entity:
+def _fetch_nonnegative(settings: Settings, entity_id: str) -> float | None:
+    if not entity_id:
         return None
-    state = HAClient(settings).get_state(settings.indoor_co2_entity)
+    state = HAClient(settings).get_state(entity_id)
     value = _sanitize(state.get("state")) if state else None
     return value if value is not None and value >= 0 else None
+
+
+def fetch_co2(settings: Settings) -> float | None:
+    """Fetch the configured indoor CO₂ sensor in ppm, if available."""
+    return _fetch_nonnegative(settings, settings.indoor_co2_entity)
+
+
+def fetch_aqi(settings: Settings) -> float | None:
+    """Fetch the configured numeric air quality index, if available."""
+    return _fetch_nonnegative(settings, settings.indoor_aqi_entity)
 
 
 @dataclass

@@ -33,6 +33,11 @@ The Indoors widget also reads CO₂ in ppm from Home Assistant. The
 needed. Missing or unavailable readings appear as a dash. CO₂ is refreshed
 with the rendered image, subject to `refresh_cache_seconds`.
 
+The `indoor_aqi_entity` option defaults to
+`sensor.living_room_apollo_air_1_0ee7f0_nowcast_aqi` and can be changed to
+another numeric AQI sensor. Unconfigured, unavailable, or non-numeric
+readings appear as a dash.
+
 Examples:
 
 ```

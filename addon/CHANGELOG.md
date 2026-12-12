@@ -4,6 +4,14 @@ All notable changes to the **ePaper Dashboard** add-on are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## 1.2.5 - 2026-12-12
+
+### Added
+- Show a configurable Home Assistant AQI sensor in the indoor section.
+
+### Changed
+- Arrange indoor metrics in a two-by-two grid and rebalance the left column.
+
 ## 1.2.4 - 2026-12-12
 
 ### Added

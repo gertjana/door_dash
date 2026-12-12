@@ -149,20 +149,16 @@ def render(
     # Left-column row weights (sum normalised to fill the available height).
     # When a section is disabled we just leave it out of the weight list,
     # so the remaining sections grow to fill the space.
-    # Sensors, Tesla, and Energy share equal weight so they render at the
-    # same height. QR takes whatever remains above them.
-    equal_weight = 1.0
+    # Give the two-row indoor grid more room, taking excess whitespace
+    # from QR, Tesla, and Energy. Disabled sections redistribute their space.
     bottom_weights: list[tuple[str, float]] = []
     if show_sensors:
-        bottom_weights.append(("sensors", equal_weight))
+        bottom_weights.append(("sensors", 1.7))
     if show_tesla:
-        bottom_weights.append(("tesla", equal_weight))
-    bottom_weights.append(("energy", equal_weight))
+        bottom_weights.append(("tesla", 0.82))
+    bottom_weights.append(("energy", 0.82))
 
-    # Give QR proportionally more space: same unit weight × number of
-    # bottom sections, so QR always occupies exactly half the column.
-    qr_weight = equal_weight * len(bottom_weights)
-    weights: list[tuple[str, float]] = [("qr", qr_weight), *bottom_weights]
+    weights: list[tuple[str, float]] = [("qr", 2.45), *bottom_weights]
 
     total_weight = sum(w_ for _, w_ in weights)
     heights = {name: int(left_widget_h * (w_ / total_weight)) for name, w_ in weights}
@@ -185,7 +181,8 @@ def render(
     weather.render(weather_src.fetch(settings), img, weather_box, settings)
     if show_sensors:
         co2 = local_sensors_src.fetch_co2(settings)
-        local_sensors.render(sensors, img, boxes["sensors"], co2=co2)
+        aqi = local_sensors_src.fetch_aqi(settings)
+        local_sensors.render(sensors, img, boxes["sensors"], co2=co2, aqi=aqi)
     if show_tesla:
         tesla.render(tesla_src.fetch(settings), img, boxes["tesla"])
     render_energy_mini(energy_src.fetch(settings), img, boxes["energy"])

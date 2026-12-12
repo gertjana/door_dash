@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from addon.app.config import Settings
 from addon.app.main import _cache, _lookup_or_render
-from addon.app.sources.local_sensors import LocalSensors, fetch_co2
+from addon.app.sources.local_sensors import LocalSensors, fetch_aqi, fetch_co2
 
 
 class IndoorCo2Tests(unittest.TestCase):
@@ -38,6 +38,33 @@ class IndoorCo2Tests(unittest.TestCase):
         with patch("addon.app.sources.local_sensors.HAClient.get_state") as get_state:
             self.assertIsNone(fetch_co2(self.settings))
             get_state.assert_not_called()
+
+    def test_aqi_entity_and_unavailable_states(self):
+        self.settings.indoor_aqi_entity = "sensor.test_aqi"
+        with patch("addon.app.sources.local_sensors.HAClient.get_state") as get_state:
+            for raw, expected in [("42", 42), ("0", 0), ("unknown", None), ("nan", None), ("-1", None)]:
+                with self.subTest(raw=raw):
+                    get_state.return_value = {"state": raw}
+                    self.assertEqual(fetch_aqi(self.settings), expected)
+                    get_state.assert_called_with("sensor.test_aqi")
+            self.settings.indoor_aqi_entity = ""
+            get_state.reset_mock()
+            self.assertIsNone(fetch_aqi(self.settings))
+            get_state.assert_not_called()
+
+    def test_aqi_is_rendered_and_refreshed(self):
+        self.settings.indoor_aqi_entity = "sensor.test_aqi"
+        with patch("addon.app.sources.local_sensors.HAClient.get_state") as get_state:
+            get_state.side_effect = lambda entity: {"state": "42"} if entity == "sensor.test_aqi" else None
+            image, hit = _lookup_or_render(self.settings, self.sensors, None, "dashboard")
+            self.assertFalse(hit)
+            get_state.assert_any_call("sensor.test_aqi")
+            get_state.side_effect = lambda _: None
+            missing, hit = _lookup_or_render(
+                self.settings, self.sensors, None, "dashboard", nocache=True
+            )
+            self.assertFalse(hit)
+            self.assertNotEqual(image["png"], missing["png"])
 
     def test_dashboard_renders_co2_and_cache_refreshes_it(self):
         def state(entity_id):
