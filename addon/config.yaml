@@ -1,5 +1,5 @@
 name: ePaper Dashboard
-version: "1.2.5"
+version: "1.2.5.2"
 slug: epaper_dashboard
 description: Renders an 800x480 1-bit dashboard image for the reTerminal E1001
 url: https://github.com/gertjana/door_dash
@@ -33,6 +33,7 @@ options:
   show_local_sensors: true
   indoor_co2_entity: "sensor.living_room_apollo_air_1_0ee7f0_co2"
   indoor_aqi_entity: "sensor.living_room_apollo_air_1_0ee7f0_nowcast_aqi"
+  indoor_voc_quality_entity: "sensor.living_room_apollo_air_1_0ee7f0_voc_quality"
   show_tesla: true
   tesla_battery_entity: ""
   tesla_range_entity: ""
@@ -64,6 +65,7 @@ schema:
   show_local_sensors: bool
   indoor_co2_entity: str?
   indoor_aqi_entity: str?
+  indoor_voc_quality_entity: str?
   show_tesla: bool
   tesla_battery_entity: str?
   tesla_range_entity: str?

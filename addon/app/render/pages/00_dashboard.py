@@ -153,12 +153,12 @@ def render(
     # from QR, Tesla, and Energy. Disabled sections redistribute their space.
     bottom_weights: list[tuple[str, float]] = []
     if show_sensors:
-        bottom_weights.append(("sensors", 1.7))
+        bottom_weights.append(("sensors", 1.9))
     if show_tesla:
-        bottom_weights.append(("tesla", 0.82))
+        bottom_weights.append(("tesla", 0.77))
     bottom_weights.append(("energy", 0.82))
 
-    weights: list[tuple[str, float]] = [("qr", 2.45), *bottom_weights]
+    weights: list[tuple[str, float]] = [("qr", 2.30), *bottom_weights]
 
     total_weight = sum(w_ for _, w_ in weights)
     heights = {name: int(left_widget_h * (w_ / total_weight)) for name, w_ in weights}
@@ -182,7 +182,8 @@ def render(
     if show_sensors:
         co2 = local_sensors_src.fetch_co2(settings)
         aqi = local_sensors_src.fetch_aqi(settings)
-        local_sensors.render(sensors, img, boxes["sensors"], co2=co2, aqi=aqi)
+        voc_quality = local_sensors_src.fetch_voc_quality(settings)
+        local_sensors.render(sensors, img, boxes["sensors"], co2=co2, aqi=aqi, voc_quality=voc_quality)
     if show_tesla:
         tesla.render(tesla_src.fetch(settings), img, boxes["tesla"])
     render_energy_mini(energy_src.fetch(settings), img, boxes["energy"])

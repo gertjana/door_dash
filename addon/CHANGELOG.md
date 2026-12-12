@@ -1,8 +1,13 @@
 # Changelog
 
 All notable changes to the **ePaper Dashboard** add-on are documented here.
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and the project adheres to [Semantic Versioning](https://semver.org/).
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## 1.2.5.2 - 2026-12-12
+
+### Added
+- Show VOC quality text beside the indoor AQI reading and arrange temperature,
+  humidity and CO₂ in the first row.
 
 ## 1.2.5 - 2026-12-12
 

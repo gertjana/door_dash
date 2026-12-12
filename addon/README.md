@@ -38,6 +38,10 @@ The `indoor_aqi_entity` option defaults to
 another numeric AQI sensor. Unconfigured, unavailable, or non-numeric
 readings appear as a dash.
 
+The text beside AQI comes from `indoor_voc_quality_entity`, which defaults to
+`sensor.living_room_apollo_air_1_0ee7f0_voc_quality`. The text is omitted
+when the sensor is unavailable and shortened if it exceeds the available width.
+
 Examples:
 
 ```

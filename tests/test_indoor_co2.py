@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from addon.app.config import Settings
 from addon.app.main import _cache, _lookup_or_render
-from addon.app.sources.local_sensors import LocalSensors, fetch_aqi, fetch_co2
+from addon.app.sources.local_sensors import LocalSensors, fetch_aqi, fetch_co2, fetch_voc_quality
 
 
 class IndoorCo2Tests(unittest.TestCase):
@@ -64,6 +64,39 @@ class IndoorCo2Tests(unittest.TestCase):
                 self.settings, self.sensors, None, "dashboard", nocache=True
             )
             self.assertFalse(hit)
+            self.assertNotEqual(image["png"], missing["png"])
+
+    def test_voc_quality_state_and_unavailable_values(self):
+        self.settings.indoor_voc_quality_entity = "sensor.test_voc"
+        with patch("addon.app.sources.local_sensors.HAClient.get_state") as get_state:
+            for raw, expected in [
+                ("  Excellent  ", "Excellent"),
+                ("Very   good", "Very good"),
+                ("unknown", None),
+                (" Unavailable ", None),
+                ("", None),
+                (None, None),
+            ]:
+                with self.subTest(raw=raw):
+                    get_state.return_value = {"state": raw}
+                    self.assertEqual(fetch_voc_quality(self.settings), expected)
+                    get_state.assert_called_with("sensor.test_voc")
+            get_state.return_value = None
+            self.assertIsNone(fetch_voc_quality(self.settings))
+            self.settings.indoor_voc_quality_entity = ""
+            get_state.reset_mock()
+            self.assertIsNone(fetch_voc_quality(self.settings))
+            get_state.assert_not_called()
+
+    def test_voc_quality_appears_in_dashboard(self):
+        self.settings.indoor_voc_quality_entity = "sensor.test_voc"
+        with patch("addon.app.sources.local_sensors.HAClient.get_state") as get_state:
+            get_state.side_effect = lambda entity: {"state": "Excellent"} if entity == "sensor.test_voc" else None
+            image, hit = _lookup_or_render(self.settings, self.sensors, None, "dashboard")
+            self.assertFalse(hit)
+            get_state.assert_any_call("sensor.test_voc")
+            get_state.side_effect = lambda _: None
+            missing, _ = _lookup_or_render(self.settings, self.sensors, None, "dashboard", nocache=True)
             self.assertNotEqual(image["png"], missing["png"])
 
     def test_dashboard_renders_co2_and_cache_refreshes_it(self):

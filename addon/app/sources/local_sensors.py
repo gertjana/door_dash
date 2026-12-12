@@ -1,7 +1,7 @@
 """Local sensors source.
 
 Temperature, humidity and battery values are pushed by the display on each
-wake. Indoor CO₂ and AQI readings are fetched separately from Home Assistant.
+wake. Indoor CO₂, AQI and VOC quality are fetched from Home Assistant.
 """
 
 from __future__ import annotations
@@ -41,6 +41,20 @@ def fetch_co2(settings: Settings) -> float | None:
 def fetch_aqi(settings: Settings) -> float | None:
     """Fetch the configured numeric air quality index, if available."""
     return _fetch_nonnegative(settings, settings.indoor_aqi_entity)
+
+
+def fetch_voc_quality(settings: Settings) -> str | None:
+    """Fetch the VOC quality state as text, omitting unavailable readings."""
+    if not settings.indoor_voc_quality_entity:
+        return None
+    state = HAClient(settings).get_state(settings.indoor_voc_quality_entity)
+    value = state.get("state") if state else None
+    if not isinstance(value, str):
+        return None
+    value = " ".join(value.split())
+    if value.lower() in {"", "unknown", "unavailable", "none"}:
+        return None
+    return value
 
 
 @dataclass
