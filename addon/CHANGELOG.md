@@ -3,6 +3,11 @@
 All notable changes to the **ePaper Dashboard** add-on are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 1.2.5.3 - 2026-12-12
+
+### Changed
+- Expand the AQI label to “Air Quality Index”.
+
 ## 1.2.5.2 - 2026-12-12
 
 ### Added

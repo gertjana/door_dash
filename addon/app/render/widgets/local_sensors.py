@@ -63,7 +63,9 @@ def render(
     _draw_metric(draw, metric_x, top_y, "Temp", _fmt(sensors.indoor_temp, "°C"), metric_w - 4)
     _draw_metric(draw, metric_x + metric_w, top_y, "Hum.", _fmt(sensors.indoor_hum, "%"), metric_w - 4)
     _draw_metric(draw, metric_x + 2 * metric_w, top_y, "CO₂ (ppm)", _fmt(co2, ""), metric_w - 4)
-    aqi_bbox = _draw_metric(draw, metric_x, top_y + row_h, "AQI", _fmt(aqi, ""), metric_w - 4)
+    aqi_bbox = _draw_metric(
+        draw, metric_x, top_y + row_h, "Air Quality Index", _fmt(aqi, ""), metric_w - 4
+    )
     if voc_quality:
         quality_f = font(13)
         quality_text = voc_quality
